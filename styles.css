@@ -62,6 +62,11 @@ button {
     border-style: none;
     font: 16px "Montserrat";
     font-weight: 600;
+    transition: all 100ms;
+}
+
+.active {
+    border: 3px solid #fa8100;
 }
 
 .top-bar {
@@ -79,7 +84,6 @@ button:hover {
 button:click {
     background-color: color-mix(in srgb, #6002ee, #efe5fd 12%);
 }
-
 input[type="range"] {
   accent-color: #6002ee;
   width: 200px;

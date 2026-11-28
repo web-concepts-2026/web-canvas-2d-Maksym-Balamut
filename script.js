@@ -11,8 +11,12 @@ const ctx = canvas.getContext('2d');
 const range = document.querySelector("#width");
 const color = document.querySelector("#color");
 const undo = document.querySelector("#undo");
+const cleanButton = document.querySelector("#clean");
+const drawButton = document.querySelector("#draw");
+const eraseButton = document.querySelector("#erase");
 const history = [];
 var isDrawing = false;
+var isErasing = false;
 var width = range.value;
 canvas.width = canvas.clientWidth;
 canvas.height = canvas.clientHeight;
@@ -32,7 +36,6 @@ canvas.addEventListener('mousedown', (event) => {
     lastOffsetX = event.offsetX;
     lastOffsetY = event.offsetY;
     if (lastCanvas) {
-        console.log("Pushed some lastCanvas")
         history.push(lastCanvas);
     }
 });
@@ -69,6 +72,12 @@ window.addEventListener('resize', () => {
 
 canvas.addEventListener('mousemove', (event) => {
     if (!isDrawing) return;
+    var tempStyle;
+    if (isErasing) {
+        tempStyle = ctx.fillStyle;
+        ctx.fillStyle = "#efe5fd";
+        ctx.strokeStyle = "#efe5fd";
+    }
     ctx.beginPath();
     ctx.lineCap = 'round';
     ctx.lineWidth = width;
@@ -79,4 +88,34 @@ canvas.addEventListener('mousemove', (event) => {
     ctx.stroke();
     lastOffsetX = event.offsetX;
     lastOffsetY = event.offsetY;
+    if (isErasing) {
+        ctx.fillStyle = tempStyle;
+        ctx.strokeStyle = tempStyle;
+    }
 })
+
+cleanButton.addEventListener('click', () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    history.splice(0, history.length);
+    lastCanvas = undefined;
+})
+
+drawButton.addEventListener('click', () => {
+    isErasing = false;
+    if (!drawButton.classList.contains('active')) {
+        drawButton.classList.add('active');
+    }
+    if (eraseButton.classList.contains('active')) {
+        eraseButton.classList.remove('active');
+    }
+});
+
+eraseButton.addEventListener('click', () => {
+    isErasing = true;
+    if (!eraseButton.classList.contains('active')) {
+        eraseButton.classList.add('active');
+    }
+    if (drawButton.classList.contains('active')) {
+        drawButton.classList.remove('active');
+    }
+});
