@@ -1,0 +1,82 @@
+function getCanvasCopy(canvas) {
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = canvas.width;
+    tempCanvas.height = canvas.height;
+    tempCanvas.getContext('2d').drawImage(canvas, 0, 0);
+    return tempCanvas;
+}
+
+const canvas = document.querySelector('#canvas');
+const ctx = canvas.getContext('2d');
+const range = document.querySelector("#width");
+const color = document.querySelector("#color");
+const undo = document.querySelector("#undo");
+const history = [];
+var isDrawing = false;
+var width = range.value;
+canvas.width = canvas.clientWidth;
+canvas.height = canvas.clientHeight;
+let lastOffsetX = 0; 
+let lastOffsetY = 0;
+let lastCanvas = undefined;
+color.addEventListener('input', (event) => {
+    ctx.fillStyle = event.target.value;
+    ctx.strokeStyle = event.target.value;
+});
+range.addEventListener('input', (event) => {
+    width = event.target.value;
+});
+
+canvas.addEventListener('mousedown', (event) => {
+    isDrawing = true;
+    lastOffsetX = event.offsetX;
+    lastOffsetY = event.offsetY;
+    if (lastCanvas) {
+        console.log("Pushed some lastCanvas")
+        history.push(lastCanvas);
+    }
+});
+
+undo.addEventListener('click', () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    lastCanvas = undefined;
+    if (history.length > 0) {
+        ctx.drawImage(history.pop(), 0, 0);
+    }
+})
+
+canvas.addEventListener('mouseup', () => {
+    isDrawing = false;
+    lastCanvas = getCanvasCopy(canvas);
+});
+
+canvas.addEventListener('mouseleave', () => {
+    isDrawing = false;
+    lastCanvas = getCanvasCopy(canvas);
+});
+
+window.addEventListener('resize', () => {
+  const tempCanvas = document.createElement('canvas');
+  tempCanvas.width = canvas.width;
+  tempCanvas.height = canvas.height;
+  tempCanvas.getContext('2d').drawImage(canvas, 0, 0);
+
+  canvas.width = canvas.clientWidth;
+  canvas.height = canvas.clientHeight;
+  
+  ctx.drawImage(tempCanvas, 0, 0);
+});
+
+canvas.addEventListener('mousemove', (event) => {
+    if (!isDrawing) return;
+    ctx.beginPath();
+    ctx.lineCap = 'round';
+    ctx.lineWidth = width;
+    ctx.moveTo(lastOffsetX, lastOffsetY);
+    ctx.lineTo(event.offsetX, event.offsetY);
+    // ctx.ellipse(event.offsetX, event.offsetY, Number(width) / 2, Number(width) / 2, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.stroke();
+    lastOffsetX = event.offsetX;
+    lastOffsetY = event.offsetY;
+})

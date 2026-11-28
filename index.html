@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+    <head>
+        <meta charset="utf-8">
+        <title></title>
+        <link rel="stylesheet" href="styles.css">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400..700;1,400..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+        <script src="script.js" defer></script>
+    </head>
+
+    <body>
+        <div class="side-bar">
+            <div class="logo">P</div>
+            <button id="draw">D</button>
+            <button id="erase">E</button>
+            <button id="undo">↶</button>
+            <button id="clean">C</button>
+        </div>
+        <div class="main-container">
+            <div class="top-bar">
+                <input type="range" id="width" min="5" max="40" value="10" />
+                <input type="color" id="color"/>
+            </div>
+            <canvas class="main" id="canvas" width="100px" height="100px">
+
+            </canvas>
+        </div>
+    </body>
+</html>
