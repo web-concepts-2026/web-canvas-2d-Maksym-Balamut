@@ -44,7 +44,9 @@ undo.addEventListener('click', () => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     lastCanvas = undefined;
     if (history.length > 0) {
-        ctx.drawImage(history.pop(), 0, 0);
+        const canvas = history.pop();
+        ctx.drawImage(canvas, 0, 0);
+        lastCanvas = canvas;
     }
 })
 
@@ -59,10 +61,7 @@ canvas.addEventListener('mouseleave', () => {
 });
 
 window.addEventListener('resize', () => {
-  const tempCanvas = document.createElement('canvas');
-  tempCanvas.width = canvas.width;
-  tempCanvas.height = canvas.height;
-  tempCanvas.getContext('2d').drawImage(canvas, 0, 0);
+  const tempCanvas = getCanvasCopy(canvas);
 
   canvas.width = canvas.clientWidth;
   canvas.height = canvas.clientHeight;
