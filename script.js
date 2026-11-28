@@ -10,30 +10,38 @@ const eraseColor = "#efe5fd";
 
 const canvas = document.querySelector('#canvas');
 const ctx = canvas.getContext('2d');
-const range = document.querySelector("#width");
-const color = document.querySelector("#color");
-const undo = document.querySelector("#undo");
+const inputWidth = document.querySelector("#width");
+const inputColor = document.querySelector("#color");
+const undoButton = document.querySelector("#undo");
 const cleanButton = document.querySelector("#clean");
 const drawButton = document.querySelector("#draw");
 const eraseButton = document.querySelector("#erase");
 const stampButton = document.querySelector("#stamp")
+
 const history = [];
-const stamp = new Image(24, 24);
-stamp.src = "stamp.svg";
+
+const stampIcon = new Image(24, 24);
+stampIcon.src = "stamp.svg";
+
 var isDrawing = false;
 var isErasing = false;
 var isStamping = false;
-var width = range.value;
+
+var width = inputWidth.value;
+
 canvas.width = canvas.clientWidth;
 canvas.height = canvas.clientHeight;
+
 let lastOffsetX = 0; 
 let lastOffsetY = 0;
+
 let lastCanvas = undefined;
-color.addEventListener('input', (event) => {
+
+inputColor.addEventListener('input', (event) => {
     ctx.fillStyle = event.target.value;
     ctx.strokeStyle = event.target.value;
 });
-range.addEventListener('input', (event) => {
+inputWidth.addEventListener('input', (event) => {
     width = event.target.value;
 });
 
@@ -46,7 +54,7 @@ canvas.addEventListener('mousedown', (event) => {
     }
 });
 
-undo.addEventListener('click', () => {
+undoButton.addEventListener('click', () => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     lastCanvas = undefined;
     if (history.length > 0) {
@@ -77,7 +85,7 @@ window.addEventListener('resize', () => {
 
 canvas.addEventListener('click', (event) => {
     if (!isStamping) return;
-    ctx.drawImage(stamp, event.offsetX, event.offsetY, width, width);
+    ctx.drawImage(stampIcon, event.offsetX, event.offsetY, width, width);
     isStamping = false;
     canvas.style.cursor = "auto";
 });
@@ -96,7 +104,6 @@ canvas.addEventListener('mousemove', (event) => {
     ctx.lineWidth = width;
     ctx.moveTo(lastOffsetX, lastOffsetY);
     ctx.lineTo(event.offsetX, event.offsetY);
-    // ctx.ellipse(event.offsetX, event.offsetY, Number(width) / 2, Number(width) / 2, 0, 0, 2 * Math.PI);
     ctx.fill();
     ctx.stroke();
     lastOffsetX = event.offsetX;
