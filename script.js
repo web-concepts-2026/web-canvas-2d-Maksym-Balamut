@@ -85,7 +85,7 @@ window.addEventListener('resize', () => {
 
 canvas.addEventListener('click', (event) => {
     if (!isStamping) return;
-    ctx.drawImage(stampIcon, event.offsetX, event.offsetY, width, width);
+    ctx.drawImage(stampIcon, event.offsetX, event.offsetY, width * 2, width * 2);
     isStamping = false;
     canvas.style.cursor = "auto";
 });
