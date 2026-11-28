@@ -6,6 +6,8 @@ function getCanvasCopy(canvas) {
     return tempCanvas;
 }
 
+const eraseColor = "#efe5fd";
+
 const canvas = document.querySelector('#canvas');
 const ctx = canvas.getContext('2d');
 const range = document.querySelector("#width");
@@ -14,9 +16,13 @@ const undo = document.querySelector("#undo");
 const cleanButton = document.querySelector("#clean");
 const drawButton = document.querySelector("#draw");
 const eraseButton = document.querySelector("#erase");
+const stampButton = document.querySelector("#stamp")
 const history = [];
+const stamp = new Image(24, 24);
+stamp.src = "stamp.svg";
 var isDrawing = false;
 var isErasing = false;
+var isStamping = false;
 var width = range.value;
 canvas.width = canvas.clientWidth;
 canvas.height = canvas.clientHeight;
@@ -69,13 +75,21 @@ window.addEventListener('resize', () => {
   ctx.drawImage(tempCanvas, 0, 0);
 });
 
+canvas.addEventListener('click', (event) => {
+    if (!isStamping) return;
+    ctx.drawImage(stamp, event.offsetX, event.offsetY, width, width);
+    isStamping = false;
+    canvas.style.cursor = "auto";
+});
+
 canvas.addEventListener('mousemove', (event) => {
     if (!isDrawing) return;
+    if (isStamping) return;
     var tempStyle;
     if (isErasing) {
         tempStyle = ctx.fillStyle;
-        ctx.fillStyle = "#efe5fd";
-        ctx.strokeStyle = "#efe5fd";
+        ctx.fillStyle = eraseColor;
+        ctx.strokeStyle = eraseColor;
     }
     ctx.beginPath();
     ctx.lineCap = 'round';
@@ -91,6 +105,11 @@ canvas.addEventListener('mousemove', (event) => {
         ctx.fillStyle = tempStyle;
         ctx.strokeStyle = tempStyle;
     }
+})
+
+stampButton.addEventListener('click', () => {
+    canvas.style.cursor = `url('stamp.svg') 0 ${width}, auto`;
+    isStamping = true;
 })
 
 cleanButton.addEventListener('click', () => {
